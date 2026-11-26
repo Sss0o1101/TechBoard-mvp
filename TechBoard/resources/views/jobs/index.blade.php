@@ -158,12 +158,12 @@
                         <!-- ソート機能 -->
                         <div class="text-sm">
                             <span class="mr-2">並び順:</span>
-                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'created_at', 'order' => 'desc']) }}"
+                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'created_at', 'order' => 'desc', 'page' => null]) }}"
                                class="{{ (request('sort', 'created_at') == 'created_at' && request('order', 'desc') == 'desc') ? 'font-bold text-blue-600' : 'text-gray-600' }}">
                                 新着順
                             </a>
                             <span class="mx-1">|</span>
-                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'min_salary', 'order' => 'desc']) }}"
+                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'min_salary', 'order' => 'desc', 'page' => null]) }}"
                                class="{{ (request('sort') == 'min_salary' && request('order') == 'desc') ? 'font-bold text-blue-600' : 'text-gray-600' }}">
                                 給与高い順
                             </a>

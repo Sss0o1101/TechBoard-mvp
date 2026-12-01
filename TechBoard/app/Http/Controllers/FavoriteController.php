@@ -37,15 +37,16 @@ class FavoriteController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        // 既にお気に入りに登録されていないか確認
-        if ($user->hasFavorited($jobListing)) {
-            return back()->with('info', 'この求人は既にお気に入りに登録されています');
-        }
 
-        // お気に入りに追加
-        $user->favorites()->create([
+        // お気に入りに追加（既にあれば、そのレコードを取得するだけ）
+        $favorite = $user->favorites()->firstOrCreate([
             'job_listing_id' => $jobListing->id,
         ]);
+
+        // 既に登録済みだった場合
+        if (! $favorite->wasRecentlyCreated) {
+            return back()->with('info', 'この求人は既にお気に入りに登録されています');
+        }
 
         return back()->with('success', '求人をお気に入りに追加しました');
     }

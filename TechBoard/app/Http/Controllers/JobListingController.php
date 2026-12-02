@@ -7,7 +7,7 @@ use App\Models\JobType;
 use App\Models\Prefecture;
 use App\Models\Technology;
 use App\Models\Industry;
-use Illuminate\Http\Request;
+use App\Http\Requests\JobListingSearchRequest;
 use Illuminate\View\View;
 
 class JobListingController extends Controller
@@ -15,7 +15,7 @@ class JobListingController extends Controller
     /**
      * 求人一覧・検索ページを表示
      */
-    public function index(Request $request): View
+    public function index(JobListingSearchRequest $request): View
     {
         // 求人データを取得（リレーションをEager Loading）
         $query = JobListing::with(['jobType', 'prefecture', 'technologies', 'industry']);
@@ -111,7 +111,7 @@ class JobListingController extends Controller
         $jobTypes = JobType::orderBy('name')->get();
         $technologies = Technology::orderBy('name')->get();
         $industries = Industry::orderBy('name')->get();
-        $employmentTypes = ['正社員', '契約社員', '派遣社員', 'アルバイト・パート', '業務委託'];
+        $employmentTypes = JobListing::EMPLOYMENT_TYPES;
 
         return view('jobs.index', compact(
             'jobs', 'prefectures', 'jobTypes', 'technologies',

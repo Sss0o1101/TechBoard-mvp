@@ -11,6 +11,9 @@ class JobListing extends Model
 {
     use HasFactory;
 
+    /** 雇用形態の選択肢（検索フォームと入力チェックの両方で使う） */
+    public const EMPLOYMENT_TYPES = ['正社員', '契約社員', '派遣社員', 'アルバイト・パート', '業務委託'];
+
     protected $fillable = [
         'title',
         'description',
@@ -69,11 +72,3 @@ class JobListing extends Model
         return '応相談';
     }
 }
-
-
-
-
-
-
-
-

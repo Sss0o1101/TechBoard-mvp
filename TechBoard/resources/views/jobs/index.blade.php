@@ -10,6 +10,18 @@
             <!-- フラッシュメッセージ -->
             <x-flash-message />
 
+            {{-- 検索条件の入力エラー --}}
+            @if ($errors->any())
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                    <p class="font-medium">検索条件を確認してください。</p>
+                    <ul class="mt-1 list-disc list-inside text-sm">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 bg-white border-b border-gray-200">
                     <!-- 検索フォーム -->
@@ -18,7 +30,7 @@
                             <!-- キーワード検索 -->
                             <div class="mb-4">
                                 <label class="block text-sm font-medium text-gray-700">キーワード</label>
-                                <input type="text" name="keyword" value="{{ request('keyword') }}"
+                                <input type="text" name="keyword" value="{{ request('keyword') }}" maxlength="100"
                                     class="w-full mt-1 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
                             </div>
 

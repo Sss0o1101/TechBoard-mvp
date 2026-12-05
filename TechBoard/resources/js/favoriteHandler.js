@@ -26,14 +26,17 @@
 
 /**
  * @param {string} message - 表示するメッセージ
+ * @param {'success'|'error'} [type='success'] - 通知の種類（'error' のとき赤で表示）
  **/
-export function showToast(message) {
+export function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     const toastMessage = document.getElementById('toastMessage');
 
     if (!toast || !toastMessage) return;
 
     toastMessage.textContent = message;
+    // 種類は data-type に入れるだけ。色の切り替えは、Blade 側の Tailwind クラスが行う
+    toast.dataset.type = type;
     toast.classList.remove('translate-y-full', 'opacity-0');
 
     setTimeout(() => {

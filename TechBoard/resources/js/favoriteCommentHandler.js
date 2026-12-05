@@ -112,7 +112,7 @@ export function initFavoriteComments() {
         })
         .catch(error => {
             console.error('エラー詳細:', error);
-            showToast('エラーが発生しました: ' + error.message);
+            showToast('エラーが発生しました: ' + error.message, 'error');
         })
         .finally(() => {
             // ボタンを元に戻す

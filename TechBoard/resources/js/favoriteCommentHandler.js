@@ -54,7 +54,7 @@ export function initFavoriteComments() {
     });
 
     // コメント保存
-    saveCommentBtn.addEventListener('click', function() {
+    saveCommentBtn.addEventListener('click', async function() {
         if (!currentJobId) return;
 
         const comment = commentText.value.trim();
@@ -64,62 +64,57 @@ export function initFavoriteComments() {
         saveCommentBtn.disabled = true;
         saveCommentBtn.textContent = '保存中...';
 
-        //console.log('コメント保存開始:', { jobId: currentJobId, comment: comment });
+        try {
+            const response = await fetch(`/favorites/${currentJobId}/comment`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ comment })
+            });
 
-        fetch(`/favorites/${currentJobId}/comment`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ comment })
-        })
-        .then(response => {
-            //console.log('レスポンス受信:', { status: response.status, ok: response.ok });
-
+            // 通信はできたが、サーバーがエラーを返した場合（入力エラーの 422 など）
             if (!response.ok) {
-                // エラーレスポンスの詳細を取得
-                return response.text().then(text => {
-                    let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
-                    try {
-                        const errorData = JSON.parse(text);
-                        errorMessage = errorData.message || errorMessage;
-                    } catch (e) {
-                        // JSONパースに失敗した場合はHTMLエラーページの可能性
-                        if (text.includes('<html>')) {
-                            errorMessage = 'サーバーエラーが発生しました';
-                        }
-                    }
-                    throw new Error(errorMessage);
-                });
+                throw new Error(await getErrorMessage(response));
             }
-            return response.json();
-        })
-        .then(data => {
-            //console.log('JSON解析完了:', data);
 
-            if (data.success) {
-                updateCommentDisplay(currentJobId, data);
-
-                // モーダルを閉じて通知を表示
-                closeModal();
-                showToast(data.message);
-            } else {
+            const data = await response.json();
+            if (!data.success) {
                 throw new Error(data.message || 'コメントの保存に失敗しました');
             }
-        })
-        .catch(error => {
+
+            updateCommentDisplay(currentJobId, data);
+
+            // モーダルを閉じて通知を表示
+            closeModal();
+            showToast(data.message);
+        } catch (error) {
+            // 通信の失敗・サーバーエラー・上の throw は、すべてここに来る
             console.error('エラー詳細:', error);
             showToast('エラーが発生しました: ' + error.message, 'error');
-        })
-        .finally(() => {
-            // ボタンを元に戻す
+        } finally {
+            // ボタンを元に戻す（成功でも失敗でも必ず実行される）
             saveCommentBtn.disabled = false;
             saveCommentBtn.textContent = '保存する';
-        });
+        }
     });
+
+    // エラーレスポンスから、画面に出すメッセージを取り出す
+    async function getErrorMessage(response) {
+        const fallback = `HTTP ${response.status}: ${response.statusText}`;
+        const text = await response.text();
+
+        try {
+            // 入力エラー（422）などは JSON で、message にエラー文が入っている
+            return JSON.parse(text).message || fallback;
+        } catch (e) {
+            // JSON として読めないときは、HTML のエラーページの可能性がある
+            return text.includes('<html>') ? 'サーバーエラーが発生しました' : fallback;
+        }
+    }
 
     // コメント表示を更新する関数
     // メモ欄は Blade が最初から描画しているので、ここでは中身と表示／非表示だけを切り替える

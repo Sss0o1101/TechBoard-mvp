@@ -32,8 +32,9 @@ export function initFavoriteComments() {
             const existingComment = favoriteCard.querySelector('.comment-text');
             commentText.value = existingComment ? existingComment.textContent : '';
 
-            // モーダル表示
-            modal.classList.remove('hidden');
+            // モーダルを開く（前回のエラー表示が残っていたら消してから）
+            clearInlineError();
+            modal.showModal();
         });
     });
 
@@ -43,8 +44,8 @@ export function initFavoriteComments() {
 
     // 入力エラーを、モーダルの中（入力欄の下）に表示する
     function showInlineError(message) {
-        if (!commentError) {
-            // 表示欄が見つからないときは、これまでどおりトーストで知らせる
+        if (!commentError || !modal.open) {
+            // 表示欄が見つからない・すでにモーダルが閉じられているときは、トーストで知らせる
             showToast(message, 'error');
             return;
         }
@@ -62,17 +63,27 @@ export function initFavoriteComments() {
 
     // モーダルを閉じる
     function closeModal() {
-        modal.classList.add('hidden');
+        modal.close();
+    }
+
+    // 閉じたとき（キャンセルボタン・背景クリック・Esc キーのどれでも）に、入力欄などを初期状態に戻す
+    modal.addEventListener('close', function() {
         commentText.value = '';
         clearInlineError();
         currentJobId = null;
-    }
+    });
 
     cancelCommentBtn.addEventListener('click', closeModal);
 
-    // モーダル外をクリックで閉じる
+    // 背景（モーダルの外側の暗い部分）をクリックで閉じる
+    // 入力欄の文字をドラッグで選んでいて、背景の上でマウスを離しただけのときは閉じない
+    // （マウスを押した場所も背景だったときだけ閉じる）
+    let pressedOnBackdrop = false;
+    modal.addEventListener('mousedown', function(e) {
+        pressedOnBackdrop = (e.target === modal);
+    });
     modal.addEventListener('click', function(e) {
-        if (e.target === modal) {
+        if (e.target === modal && pressedOnBackdrop) {
             closeModal();
         }
     });
@@ -81,6 +92,8 @@ export function initFavoriteComments() {
     saveCommentBtn.addEventListener('click', async function() {
         if (!currentJobId) return;
 
+        // 保存中に Esc などで閉じられても、結果が返ってきたときに正しいカードを更新できるよう控えておく
+        const jobId = currentJobId;
         const comment = commentText.value.trim();
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
@@ -92,7 +105,7 @@ export function initFavoriteComments() {
         clearInlineError();
 
         try {
-            const response = await fetch(`/favorites/${currentJobId}/comment`, {
+            const response = await fetch(`/favorites/${jobId}/comment`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -122,7 +135,7 @@ export function initFavoriteComments() {
                 throw new Error(data.message || 'コメントの保存に失敗しました');
             }
 
-            updateCommentDisplay(currentJobId, data);
+            updateCommentDisplay(jobId, data);
 
             // モーダルを閉じて通知を表示
             closeModal();
@@ -130,7 +143,7 @@ export function initFavoriteComments() {
         } catch (error) {
             // 通信の失敗・サーバーエラー・上の throw は、すべてここに来る
             console.error('エラー詳細:', error);
-            showToast('エラーが発生しました: ' + error.message, 'error');
+            showInlineError('エラーが発生しました: ' + error.message);
         } finally {
             // ボタンを元に戻す（成功でも失敗でも必ず実行される）
             saveCommentBtn.disabled = false;

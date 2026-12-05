@@ -111,33 +111,31 @@
         </div>
     </div>
 
-    <!-- コメント編集モーダル -->
-    <div id="commentModal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center hidden z-50">
-        <div class="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all sm:max-w-lg sm:w-full">
-            <div class="px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                <div class="sm:flex sm:items-start">
-                    <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
-                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-2" id="modal-title">
-                            メモを追加・編集
-                        </h3>
-                        <p id="modal-job-title" class="text-sm font-medium"></p>
-                        <p id="modal-company-name" class="text-sm text-gray-500 mb-4"></p>
+    {{-- コメント編集モーダル（dialog 要素を使う。Esc キーで閉じる・背後を操作できなくする・フォーカスの管理は、ブラウザが自動で行う） --}}
+    <dialog id="commentModal" aria-labelledby="modal-title" class="w-full sm:max-w-lg p-0 bg-white rounded-lg shadow-xl backdrop:bg-gray-500/75">
+        <div class="px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <div class="sm:flex sm:items-start">
+                <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-2" id="modal-title">
+                        メモを追加・編集
+                    </h3>
+                    <p id="modal-job-title" class="text-sm font-medium"></p>
+                    <p id="modal-company-name" class="text-sm text-gray-500 mb-4"></p>
 
-                        <div class="mt-2">
-                            <textarea id="commentText" rows="4" maxlength="1000" class="shadow-sm focus:ring-blue-500 focus:border-blue-500 mt-1 block w-full sm:text-sm border border-gray-300 rounded-md"></textarea>
-                            <p id="commentError" role="alert" class="hidden mt-1 text-sm text-red-600"></p>
-                        </div>
+                    <div class="mt-2">
+                        <textarea id="commentText" rows="4" maxlength="1000" autofocus class="shadow-sm focus:ring-blue-500 focus:border-blue-500 mt-1 block w-full sm:text-sm border border-gray-300 rounded-md"></textarea>
+                        <p id="commentError" role="alert" class="hidden mt-1 text-sm text-red-600"></p>
                     </div>
                 </div>
             </div>
-            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                <button type="button" id="saveCommentBtn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
-                    保存する
-                </button>
-                <button type="button" id="cancelCommentBtn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
-                    キャンセル
-                </button>
-            </div>
         </div>
-    </div>
+        <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+            <button type="button" id="saveCommentBtn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
+                保存する
+            </button>
+            <button type="button" id="cancelCommentBtn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                キャンセル
+            </button>
+        </div>
+    </dialog>
 </x-app-layout>

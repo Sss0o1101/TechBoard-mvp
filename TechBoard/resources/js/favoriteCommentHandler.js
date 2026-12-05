@@ -43,9 +43,9 @@ export function initFavoriteComments() {
     const commentError = document.getElementById('commentError');
 
     // 入力エラーを、モーダルの中（入力欄の下）に表示する
-    function showInlineError(message) {
-        if (!commentError || !modal.open) {
-            // 表示欄が見つからない・すでにモーダルが閉じられているときは、トーストで知らせる
+    function showInlineError(message, jobId) {
+        if (!commentError || !modal.open || currentJobId !== jobId) {
+            // 表示欄が見つからない・モーダルが閉じられた・別のカードのモーダルに変わったときは、トーストで知らせる
             showToast(message, 'error');
             return;
         }
@@ -123,7 +123,7 @@ export function initFavoriteComments() {
                 // 入力エラー（422）は、入力欄の下に表示する。モーダルは開いたままにして、その場で直してもらう
                 // （return しても finally は実行されるので、ボタンは元に戻る）
                 if (response.status === 422) {
-                    showInlineError(message);
+                    showInlineError(message, jobId);
                     return;
                 }
 
@@ -138,12 +138,13 @@ export function initFavoriteComments() {
             updateCommentDisplay(jobId, data);
 
             // モーダルを閉じて通知を表示
-            closeModal();
+            // （待っている間に閉じて、別のカードを開いていたら、そちらを閉じてしまわないよう確認する）
+            if (currentJobId === jobId) closeModal();
             showToast(data.message);
         } catch (error) {
             // 通信の失敗・サーバーエラー・上の throw は、すべてここに来る
             console.error('エラー詳細:', error);
-            showInlineError('エラーが発生しました: ' + error.message);
+            showInlineError('エラーが発生しました: ' + error.message, jobId);
         } finally {
             // ボタンを元に戻す（成功でも失敗でも必ず実行される）
             saveCommentBtn.disabled = false;

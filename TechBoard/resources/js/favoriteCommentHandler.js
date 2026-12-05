@@ -10,9 +10,10 @@ export function initFavoriteComments() {
     const commentText = document.getElementById('commentText');
     const saveCommentBtn = document.getElementById('saveCommentBtn');
     const cancelCommentBtn = document.getElementById('cancelCommentBtn');
+    const deleteCommentBtn = document.getElementById('deleteCommentBtn');
 
     // 要素が存在しない場合は処理しない
-    if (!modal || !commentText || !saveCommentBtn || !cancelCommentBtn) return;
+    if (!modal || !commentText || !saveCommentBtn || !cancelCommentBtn || !deleteCommentBtn) return;
 
     let currentJobId = null;
 
@@ -31,6 +32,11 @@ export function initFavoriteComments() {
             // 既存のコメントがあれば取得（メモ欄が空・非表示のときは空文字になる）
             const existingComment = favoriteCard.querySelector('.comment-text');
             commentText.value = existingComment ? existingComment.textContent : '';
+
+            // メモが表示されているカードだけ、「メモを削除」ボタンを出す（メモが無いのに削除はできないので）
+            const commentArea = favoriteCard.querySelector('.comment-area');
+            const hasMemo = commentArea && !commentArea.classList.contains('hidden');
+            deleteCommentBtn.classList.toggle('hidden', !hasMemo);
 
             // モーダルを開く（前回のエラー表示が残っていたら消してから）
             clearInlineError();
@@ -149,6 +155,65 @@ export function initFavoriteComments() {
             // ボタンを元に戻す（成功でも失敗でも必ず実行される）
             saveCommentBtn.disabled = false;
             saveCommentBtn.textContent = '保存する';
+        }
+    });
+
+    // メモ削除（お気に入り自体は残り、メモだけが消える）
+    deleteCommentBtn.addEventListener('click', async function() {
+        if (!currentJobId) return;
+
+        // 保存や削除の通信中なら、何もしない（保存と削除が同時に走らないように）
+        if (saveCommentBtn.disabled || deleteCommentBtn.disabled) return;
+
+        // 消す前に確認する（キャンセルしたら何もしない）
+        if (!confirm('このメモを削除しますか？\n（お気に入りは解除されません）')) return;
+
+        // 通信中に Esc などで閉じられても、結果が返ってきたときに正しいカードを更新できるよう控えておく
+        const jobId = currentJobId;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        // 通信中は、削除ボタンも保存ボタンも押せなくする
+        saveCommentBtn.disabled = true;
+        deleteCommentBtn.disabled = true;
+        deleteCommentBtn.textContent = '削除中...';
+
+        // 前回のエラー表示が残っていたら消す
+        clearInlineError();
+
+        try {
+            const response = await fetch(`/favorites/${jobId}/comment`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            // サーバーがエラーを返した場合（404 など）
+            if (!response.ok) {
+                throw new Error(await getErrorMessage(response));
+            }
+
+            const data = await response.json();
+            if (!data.success) {
+                throw new Error(data.message || 'メモの削除に失敗しました');
+            }
+
+            // カードを「メモなし」の表示にする
+            updateCommentDisplay(jobId, { has_comment: false });
+
+            // まだ同じカードのモーダルが開いているときだけ閉じて、通知を表示
+            if (currentJobId === jobId) closeModal();
+            showToast(data.message);
+        } catch (error) {
+            console.error('エラー詳細:', error);
+            showInlineError('エラーが発生しました: ' + error.message, jobId);
+        } finally {
+            // ボタンを元に戻す（成功でも失敗でも必ず実行される）
+            saveCommentBtn.disabled = false;
+            deleteCommentBtn.disabled = false;
+            deleteCommentBtn.textContent = 'メモを削除';
         }
     });
 

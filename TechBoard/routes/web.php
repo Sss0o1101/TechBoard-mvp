@@ -28,6 +28,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/favorites/{jobListing}', [FavoriteController::class, 'store'])->middleware('throttle:favorites')->name('favorites.store');
     Route::delete('/favorites/{jobListing}', [FavoriteController::class, 'destroy'])->middleware('throttle:favorites')->name('favorites.destroy');
     Route::patch('/favorites/{jobListing}/comment', [FavoriteController::class, 'updateComment'])->middleware('throttle:favorite-comment')->name('favorites.comment');
+    Route::delete('/favorites/{jobListing}/comment', [FavoriteController::class, 'destroyComment'])->middleware('throttle:favorite-comment')->name('favorites.comment.destroy');
 
     // プロフィール関連のルート（Breezeデフォルト）
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

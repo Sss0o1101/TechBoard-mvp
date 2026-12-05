@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Http\Requests\FavoriteCommentRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class FavoriteController extends Controller
@@ -119,5 +120,45 @@ class FavoriteController extends Controller
 
         // 通常のフォーム送信の場合はリダイレクト
         return back()->with('success', $message);
+    }
+
+    /**
+     * お気に入りのメモを削除（Ajax処理）
+     * お気に入り自体は残し、メモとメモの日時だけを空にする
+     */
+    public function destroyComment(JobListing $jobListing): JsonResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        // お気に入り情報を取得
+        $favorite = $user->favorites()
+            ->where('job_listing_id', $jobListing->id)
+            ->first();
+
+        if (! $favorite) {
+            return response()->json([
+                'success' => false,
+                'message' => 'お気に入りが見つかりません',
+            ], 404);
+        }
+
+        // すでにメモが無い場合（別のタブで削除済みなど）は、何も変えずにそう知らせる
+        if (is_null($favorite->comment)) {
+            return response()->json([
+                'success' => true,
+                'message' => 'メモは既に削除されています',
+            ]);
+        }
+
+        $favorite->update([
+            'comment' => null,
+            'commented_at' => null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'メモを削除しました',
+        ]);
     }
 }

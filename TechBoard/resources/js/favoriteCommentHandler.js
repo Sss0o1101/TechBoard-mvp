@@ -28,10 +28,10 @@ export function initFavoriteComments() {
                 modalCompanyName.textContent = favoriteCard.querySelector('h4 + p').textContent;
             }
 
-            // 既存のコメントがあれば取得
-            const commentArea = favoriteCard.querySelector('.comment-area p');
-            commentText.value = commentArea ? commentArea.textContent : '';
-
+            // 既存のコメントがあれば取得（メモ欄が空・非表示のときは空文字になる）
+            const existingComment = favoriteCard.querySelector('.comment-text');
+            commentText.value = existingComment ? existingComment.textContent : '';
+            
             // モーダル表示
             modal.classList.remove('hidden');
         });
@@ -118,57 +118,32 @@ export function initFavoriteComments() {
             // ボタンを元に戻す
             saveCommentBtn.disabled = false;
             saveCommentBtn.textContent = '保存する';
-        });
+        });j
     });
 
     // コメント表示を更新する関数
+    // メモ欄は Blade が最初から描画しているので、ここでは中身と表示／非表示だけを切り替える
     function updateCommentDisplay(jobId, data) {
         const favoriteCard = document.querySelector(`.favorite-card[data-job-id="${jobId}"]`);
         if (!favoriteCard) return;
 
-        let commentArea = favoriteCard.querySelector('.comment-area');
+        const commentArea = favoriteCard.querySelector('.comment-area');
+        const commentTextElement = commentArea?.querySelector('.comment-text');
+        const timestamp = commentArea?.querySelector('.comment-date');
+        if (!commentArea || !commentTextElement || !timestamp) return;
 
         if (data.has_comment && data.favorite.comment) {
-            // コメントがある場合
-            if (!commentArea) {
-                // コメントエリアがない場合は新規作成
-                const cardBody = favoriteCard.querySelector('.p-4');
-                const newCommentArea = document.createElement('div');
-                newCommentArea.className = 'comment-area mt-3 pt-3 border-t border-gray-200';
-                newCommentArea.innerHTML = `
-                    <div class="flex items-center text-sm text-gray-500 mb-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-                        </svg>
-                        <span>メモ</span>
-                        <span class="ml-auto text-xs">たった今</span>
-                    </div>
-                    <p class="text-sm whitespace-pre-line">${escapeHtml(data.favorite.comment)}</p>
-                `;
-                cardBody.appendChild(newCommentArea);
-            } else {
-                // 既存のコメントエリアを更新
-                const commentTextElement = commentArea.querySelector('p');
-                if (commentTextElement) {
-                    commentTextElement.textContent = data.favorite.comment;
-                }
-                const timestamp = commentArea.querySelector('.ml-auto');
-                if (timestamp) {
-                    timestamp.textContent = 'たった今';
-                }
-            }
+            // コメントがある場合：内容を入れ替えて表示する
+            // textContent に入れるので HTML として解釈されない（エスケープ処理は不要）
+            commentTextElement.textContent = data.favorite.comment;
+            timestamp.textContent = 'たった今';
+            commentArea.classList.remove('hidden');
         } else {
-            // コメントが空の場合、エリアを削除
-            if (commentArea) {
-                commentArea.remove();
-            }
+            // コメントが空の場合：中身を空にして隠す
+            // （空にしないと、次に編集ボタンを押したとき古い文章が入力欄に入ってしまう）
+            commentTextElement.textContent = '';
+            timestamp.textContent = '';
+            commentArea.classList.add('hidden');
         }
-    }
-
-    // HTMLエスケープ関数
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
     }
 }

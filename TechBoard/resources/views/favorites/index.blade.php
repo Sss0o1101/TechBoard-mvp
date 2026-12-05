@@ -85,19 +85,17 @@
                                             </div>
                                         </div>
 
-                                        <!-- コメントエリア（コメントがある場合のみ表示） -->
-                                        @if ($favorite->comment)
-                                            <div class="comment-area mt-3 pt-3 border-t border-gray-200">
-                                                <div class="flex items-center text-sm text-gray-500 mb-1">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-                                                    </svg>
-                                                    <span>メモ</span>
-                                                    <span class="ml-auto text-xs">{{ $favorite->commented_at->format('Y年m月d日 H:i') }}</span>
-                                                </div>
-                                                <p class="text-sm whitespace-pre-line">{{ $favorite->comment }}</p>
+                                        {{-- メモ欄（メモが無いときは hidden で隠しておき、JS が表示を切り替える） --}}
+                                        <div class="comment-area mt-3 pt-3 border-t border-gray-200 {{ is_null($favorite->comment) ? 'hidden' : '' }}">
+                                            <div class="flex items-center text-sm text-gray-500 mb-1">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                                                </svg>
+                                                <span>メモ</span>
+                                                <span class="comment-date ml-auto text-xs">{{ $favorite->commented_at?->format('Y年m月d日 H:i') }}</span>
                                             </div>
-                                        @endif
+                                            <p class="comment-text text-sm whitespace-pre-line">{{ $favorite->comment }}</p>
+                                        </div>
                                     </div>
                                 </div>
                             @endforeach

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JobListing;
 use App\Models\Favorite;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Http\Requests\FavoriteCommentRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -69,12 +69,9 @@ class FavoriteController extends Controller
     /**
      * お気に入りコメントの更新（Ajax処理）
      */
-    public function updateComment(Request $request, JobListing $jobListing)
+    public function updateComment(FavoriteCommentRequest $request, JobListing $jobListing)
     {
-        // リクエストデータのバリデーション
-        $request->validate([
-            'comment' => 'nullable|string|max:1000',
-        ]);
+        // 入力チェックは FavoriteCommentRequest が先に行う（NG ならここには来ない）
 
         /** @var User $user */
         $user = Auth::user();

@@ -124,7 +124,8 @@
                         <p id="modal-company-name" class="text-sm text-gray-500 mb-4"></p>
 
                         <div class="mt-2">
-                            <textarea id="commentText" rows="4" class="shadow-sm focus:ring-blue-500 focus:border-blue-500 mt-1 block w-full sm:text-sm border border-gray-300 rounded-md"></textarea>
+                            <textarea id="commentText" rows="4" maxlength="1000" class="shadow-sm focus:ring-blue-500 focus:border-blue-500 mt-1 block w-full sm:text-sm border border-gray-300 rounded-md"></textarea>
+                            <p id="commentError" role="alert" class="hidden mt-1 text-sm text-red-600"></p>
                         </div>
                     </div>
                 </div>

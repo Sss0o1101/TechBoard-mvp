@@ -37,10 +37,34 @@ export function initFavoriteComments() {
         });
     });
 
+    // モーダル内のエラー表示欄（入力欄の下）
+    // 必須の要素ではないので、上の「要素が存在しない場合は処理しない」には入れていない
+    const commentError = document.getElementById('commentError');
+
+    // 入力エラーを、モーダルの中（入力欄の下）に表示する
+    function showInlineError(message) {
+        if (!commentError) {
+            // 表示欄が見つからないときは、これまでどおりトーストで知らせる
+            showToast(message, 'error');
+            return;
+        }
+        commentError.textContent = message; // textContent なので HTML として解釈されない
+        commentError.classList.remove('hidden');
+        commentText.focus(); // そのまま入力欄を直せるようにする
+    }
+
+    // モーダル内のエラー表示を消す
+    function clearInlineError() {
+        if (!commentError) return;
+        commentError.textContent = '';
+        commentError.classList.add('hidden');
+    }
+
     // モーダルを閉じる
     function closeModal() {
         modal.classList.add('hidden');
         commentText.value = '';
+        clearInlineError();
         currentJobId = null;
     }
 
@@ -64,6 +88,9 @@ export function initFavoriteComments() {
         saveCommentBtn.disabled = true;
         saveCommentBtn.textContent = '保存中...';
 
+        // 前回のエラー表示が残っていたら消す
+        clearInlineError();
+
         try {
             const response = await fetch(`/favorites/${currentJobId}/comment`, {
                 method: 'PATCH',
@@ -76,9 +103,18 @@ export function initFavoriteComments() {
                 body: JSON.stringify({ comment })
             });
 
-            // 通信はできたが、サーバーがエラーを返した場合（入力エラーの 422 など）
+            // 通信はできたが、サーバーがエラーを返した場合
             if (!response.ok) {
-                throw new Error(await getErrorMessage(response));
+                const message = await getErrorMessage(response);
+
+                // 入力エラー（422）は、入力欄の下に表示する。モーダルは開いたままにして、その場で直してもらう
+                // （return しても finally は実行されるので、ボタンは元に戻る）
+                if (response.status === 422) {
+                    showInlineError(message);
+                    return;
+                }
+
+                throw new Error(message);
             }
 
             const data = await response.json();

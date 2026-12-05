@@ -31,7 +31,7 @@ export function initFavoriteComments() {
             // 既存のコメントがあれば取得（メモ欄が空・非表示のときは空文字になる）
             const existingComment = favoriteCard.querySelector('.comment-text');
             commentText.value = existingComment ? existingComment.textContent : '';
-            
+
             // モーダル表示
             modal.classList.remove('hidden');
         });
@@ -118,7 +118,7 @@ export function initFavoriteComments() {
             // ボタンを元に戻す
             saveCommentBtn.disabled = false;
             saveCommentBtn.textContent = '保存する';
-        });j
+        });
     });
 
     // コメント表示を更新する関数

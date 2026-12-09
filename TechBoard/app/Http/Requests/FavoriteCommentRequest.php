@@ -21,12 +21,13 @@ class FavoriteCommentRequest extends FormRequest
 
     /**
      * 入力チェックのルール。
-     * 空のフォーム欄は null になって届くため、nullable を付けている。
+     * 空のメモは保存できない（required）。メモを消すときは、削除専用の destroyComment を使う。
+     * 空欄や空白だけの入力は、Laravel が null に変えてから渡してくるので、required で弾ける。
      */
     public function rules(): array
     {
         return [
-            'comment' => ['nullable', 'string', 'max:1000'],
+            'comment' => ['required', 'string', 'max:1000'],
         ];
     }
 
@@ -38,6 +39,17 @@ class FavoriteCommentRequest extends FormRequest
     {
         return [
             'comment' => 'メモ',
+        ];
+    }
+
+    /**
+     * 空で保存しようとしたときのメッセージ。
+     * 標準の文言（「メモは必ず指定してください。」）より、何をすればよいかが分かるようにする。
+     */
+    public function messages(): array
+    {
+        return [
+            'comment.required' => 'メモを入力してください。',
         ];
     }
 }

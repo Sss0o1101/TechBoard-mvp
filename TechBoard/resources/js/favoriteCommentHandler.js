@@ -138,10 +138,10 @@ export function initFavoriteComments() {
 
             const data = await response.json();
             if (!data.success) {
-                throw new Error(data.message || 'コメントの保存に失敗しました');
+                throw new Error(data.message || 'メモの保存に失敗しました');
             }
 
-            updateCommentDisplay(jobId, data);
+            updateCommentDisplay(jobId, data.favorite.comment);
 
             // モーダルを閉じて通知を表示
             // （待っている間に閉じて、別のカードを開いていたら、そちらを閉じてしまわないよう確認する）
@@ -201,7 +201,7 @@ export function initFavoriteComments() {
             }
 
             // カードを「メモなし」の表示にする
-            updateCommentDisplay(jobId, { has_comment: false });
+            updateCommentDisplay(jobId, null);
 
             // まだ同じカードのモーダルが開いているときだけ閉じて、通知を表示
             if (currentJobId === jobId) closeModal();
@@ -231,9 +231,10 @@ export function initFavoriteComments() {
         }
     }
 
-    // コメント表示を更新する関数
+    // カードのメモ表示を更新する関数
+    // comment に文字列を渡すとそのメモを表示し、null（空）を渡すと「メモなし」の表示にする
     // メモ欄は Blade が最初から描画しているので、ここでは中身と表示／非表示だけを切り替える
-    function updateCommentDisplay(jobId, data) {
+    function updateCommentDisplay(jobId, comment) {
         const favoriteCard = document.querySelector(`.favorite-card[data-job-id="${jobId}"]`);
         if (!favoriteCard) return;
 
@@ -242,14 +243,14 @@ export function initFavoriteComments() {
         const timestamp = commentArea?.querySelector('.comment-date');
         if (!commentArea || !commentTextElement || !timestamp) return;
 
-        if (data.has_comment && data.favorite.comment) {
-            // コメントがある場合：内容を入れ替えて表示する
+        if (comment) {
+            // メモがある場合：内容を入れ替えて表示する
             // textContent に入れるので HTML として解釈されない（エスケープ処理は不要）
-            commentTextElement.textContent = data.favorite.comment;
+            commentTextElement.textContent = comment;
             timestamp.textContent = 'たった今';
             commentArea.classList.remove('hidden');
         } else {
-            // コメントが空の場合：中身を空にして隠す
+            // メモが空の場合：中身を空にして隠す
             // （空にしないと、次に編集ボタンを押したとき古い文章が入力欄に入ってしまう）
             commentTextElement.textContent = '';
             timestamp.textContent = '';

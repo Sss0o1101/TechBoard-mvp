@@ -68,7 +68,8 @@ class FavoriteController extends Controller
     }
 
     /**
-     * お気に入りコメントの更新（Ajax処理）
+     * お気に入りのメモの保存（Ajax処理）
+     * 空のメモは保存できない（FavoriteCommentRequest が弾く）。メモを消すときは destroyComment を使う
      */
     public function updateComment(FavoriteCommentRequest $request, JobListing $jobListing)
     {
@@ -88,24 +89,12 @@ class FavoriteController extends Controller
             ], 404);
         }
 
-        // コメントの有無を確認
-        $hadComment = !is_null($favorite->comment);
-        $hasNewComment = !is_null($request->comment) && trim($request->comment) !== '';
-
-        // コメントがある場合は更新、ない場合は削除
-        if ($hasNewComment) {
-            $favorite->update([
-                'comment' => $request->comment,
-                'commented_at' => now(), // コメント日時を更新
-            ]);
-            $message = 'コメントを保存しました';
-        } else {
-            $favorite->update([
-                'comment' => null,
-                'commented_at' => null, // コメント日時をクリア
-            ]);
-            $message = 'コメントを削除しました';
-        }
+        // メモを保存する（ここに来るのは、中身のあるメモだけ）
+        $favorite->update([
+            'comment' => $request->comment,
+            'commented_at' => now(), // メモの日時を更新
+        ]);
+        $message = 'メモを保存しました';
 
         // JSON リクエストの場合はJSON形式で返す（fetch APIからのリクエストも含む）
         if ($request->expectsJson() || $request->isJson() || $request->ajax()) {
@@ -113,8 +102,6 @@ class FavoriteController extends Controller
                 'success' => true,
                 'message' => $message,
                 'favorite' => $favorite,
-                'had_comment' => $hadComment,
-                'has_comment' => $hasNewComment,
             ]);
         }
 
